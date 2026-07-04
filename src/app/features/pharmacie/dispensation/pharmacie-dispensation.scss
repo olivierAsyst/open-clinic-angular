@@ -1,0 +1,78 @@
+@use '../../../core/styles/shared';
+
+.filters-bar {
+  display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap;
+  &__select { min-width: 200px; }
+  &__count { font-size: 0.82rem; color: var(--p-surface-500); margin-left: auto; }
+}
+
+.pending-alert {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: #fef1e2; border: 1px solid #f6d9ad; border-left: 5px solid #d27a17;
+  color: #7a4a06; padding: 0.85rem 1.1rem; border-radius: 10px; font-size: 0.88rem;
+  i { color: #d27a17; font-size: 1.1rem; }
+}
+
+.patient-name { font-weight: 600; color: var(--p-surface-900); }
+
+.meds-summary { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+.med-chip {
+  background: var(--p-surface-100); color: var(--p-surface-700);
+  border-radius: 20px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 500;
+
+  &--more { background: var(--p-primary-50); color: var(--p-primary-700); font-weight: 600; }
+}
+
+.row-pending td { background: #fffbf2 !important; }
+.table-amount { font-weight: 600; white-space: nowrap; }
+.row-actions { display: flex; gap: 0.25rem; }
+
+// Dialog styles
+.disp-detail { display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 0; }
+
+.disp-detail__meta {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem;
+}
+
+.lignes-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.ligne-item {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.75rem 0.9rem; background: var(--p-surface-50);
+  border: 1px solid var(--p-surface-200); border-radius: 8px;
+
+  &__info {
+    flex: 1;
+    strong { display: block; font-size: 0.88rem; color: var(--p-surface-900); }
+    span { font-size: 0.75rem; color: var(--p-surface-400); }
+  }
+
+  &__qty {
+    display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+  }
+
+  &__montant {
+    font-weight: 700; font-size: 0.9rem; color: var(--p-surface-800);
+    white-space: nowrap; min-width: 90px; text-align: right;
+  }
+}
+
+.qty-dispensed {
+  font-size: 1rem; font-weight: 700; color: #16936a;
+  &--partial { color: #d27a17; }
+}
+.qty-label { font-size: 0.7rem; color: var(--p-surface-400); }
+
+.disp-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.6rem 0.9rem; background: var(--p-surface-50); border-radius: 8px;
+  font-size: 0.9rem; color: var(--p-surface-600);
+
+  &__amount { font-size: 1.15rem; color: var(--p-surface-900); }
+}
+
+.disp-actions {
+  display: flex; justify-content: flex-end; gap: 0.6rem;
+  padding-top: 0.5rem; border-top: 1px solid var(--p-surface-100);
+}

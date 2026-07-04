@@ -1,0 +1,80 @@
+<div class="app-shell" [class.app-shell--collapsed]="sidebarCollapsed()">
+
+  <!-- ───────────── SIDEBAR ───────────── -->
+  <aside class="app-sidebar">
+    <div class="app-sidebar__brand">
+      <i class="pi pi-heart-fill app-sidebar__logo"></i>
+      @if (!sidebarCollapsed()) {
+        <div class="app-sidebar__brand-text">
+          <span class="app-sidebar__title">OpenClinic GA</span>
+          <span class="app-sidebar__subtitle">Hôpital Général d'Uvira</span>
+        </div>
+      }
+    </div>
+
+    <nav class="app-sidebar__nav">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="app-sidebar__link--active"
+          class="app-sidebar__link"
+          [pTooltip]="sidebarCollapsed() ? item.label : ''"
+          tooltipPosition="right"
+        >
+          <i [class]="item.icon"></i>
+          @if (!sidebarCollapsed()) {
+            <span>{{ item.label }}</span>
+          }
+          @if (item.badge && !sidebarCollapsed()) {
+            <p-badge [value]="item.badge" severity="danger" />
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="app-sidebar__footer">
+      <button
+        type="button"
+        class="app-sidebar__collapse-btn"
+        (click)="toggleSidebar()"
+        [pTooltip]="sidebarCollapsed() ? 'Déplier le menu' : ''"
+        tooltipPosition="right"
+      >
+        <i class="pi" [class.pi-angle-double-left]="!sidebarCollapsed()" [class.pi-angle-double-right]="sidebarCollapsed()"></i>
+        @if (!sidebarCollapsed()) {
+          <span>Réduire</span>
+        }
+      </button>
+    </div>
+  </aside>
+
+  <!-- ───────────── MAIN ───────────── -->
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="app-topbar__left">
+        <i class="pi pi-map-marker"></i>
+        <span>Province du Sud-Kivu — Zone de Santé d'Uvira</span>
+      </div>
+
+      <div class="app-topbar__right">
+        <button type="button" class="app-topbar__icon-btn" pTooltip="Notifications" tooltipPosition="bottom">
+          <i class="pi pi-bell"></i>
+          <p-badge value="3" severity="danger" class="app-topbar__badge" />
+        </button>
+
+        <div class="app-topbar__user">
+          <p-avatar label="MK" shape="circle" styleClass="app-topbar__avatar" />
+          <div class="app-topbar__user-info">
+            <span class="app-topbar__user-name">Dr. Kasereka Mumbere</span>
+            <span class="app-topbar__user-role">Médecin Interniste</span>
+          </div>
+          <i class="pi pi-angle-down"></i>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

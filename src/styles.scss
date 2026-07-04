@@ -1,0 +1,86 @@
+/* ────────────────────────────────────────────────
+   OpenClinic GA — Styles globaux
+   ──────────────────────────────────────────────── */
+
+@layer reset, primeng;
+
+/* Reset / base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: 0.93rem;
+  color: var(--p-surface-900);
+  background: var(--p-surface-50);
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Icônes PrimeIcons */
+.pi { font-size: inherit; }
+
+/* Scrollbar fine */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--p-surface-300); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--p-surface-400); }
+
+/* PrimeNG overrides globaux */
+.p-card {
+  border-radius: 14px !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 2px 12px rgba(0,0,0,.04) !important;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--p-surface-50) !important;
+  color: var(--p-surface-600) !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600 !important;
+  padding: 0.7rem 1rem !important;
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  padding: 0.7rem 1rem !important;
+  font-size: 0.88rem !important;
+}
+
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr:nth-child(even) {
+  background: var(--p-surface-50) !important;
+}
+
+.p-button-sm {
+  font-size: 0.82rem !important;
+  padding: 0.45rem 0.85rem !important;
+}
+
+/* Tag pills */
+.p-tag { font-size: 0.72rem !important; font-weight: 600 !important; }
+
+/* Dialog */
+.p-dialog .p-dialog-header {
+  background: linear-gradient(135deg, var(--p-primary-700), var(--p-primary-800)) !important;
+  color: #fff !important;
+  border-radius: 14px 14px 0 0 !important;
+  padding: 1.1rem 1.5rem !important;
+}
+.p-dialog .p-dialog-header .p-dialog-header-icon { color: rgba(255,255,255,.8) !important; }
+.p-dialog { border-radius: 14px !important; }
+
+/* Input */
+.p-inputtext:focus, .p-select:focus-within { box-shadow: 0 0 0 3px rgba(13,108,170,.2) !important; }
+
+/* Tabview */
+.p-tablist { border-bottom: 2px solid var(--p-surface-200) !important; }
+

@@ -1,0 +1,126 @@
+@use '../../../core/styles/shared';
+
+.adt-kpis {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.adt-kpi {
+  flex: 1;
+  min-width: 140px;
+  background: var(--p-surface-0);
+  border: 1px solid var(--p-surface-200);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  &--blue { border-left: 4px solid #0d6caa; }
+  &--green { border-left: 4px solid #16936a; }
+  &--orange { border-left: 4px solid #d27a17; }
+
+  &__value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--p-surface-900);
+  }
+
+  &__label {
+    font-size: 0.78rem;
+    color: var(--p-surface-500);
+  }
+}
+
+.filters-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+
+  &__search {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+
+    input {
+      width: 100%;
+      padding-left: 2.4rem !important;
+    }
+  }
+
+  &__search-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--p-surface-400);
+    font-size: 0.9rem;
+  }
+
+  &__select {
+    min-width: 200px;
+  }
+
+  &__count {
+    font-size: 0.82rem;
+    color: var(--p-surface-500);
+    white-space: nowrap;
+    margin-left: auto;
+  }
+}
+
+.patient-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  &__avatar {
+    background: var(--p-primary-100) !important;
+    color: var(--p-primary-700) !important;
+    font-weight: 600;
+    font-size: 0.8rem;
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0;
+  }
+
+  &__name {
+    display: block;
+    font-weight: 600;
+  }
+
+  &__dossier {
+    font-size: 0.75rem;
+    color: var(--p-surface-400);
+  }
+}
+
+.assurance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: #16936a;
+  font-weight: 500;
+
+  i { font-size: 0.75rem; }
+}
+
+.mono {
+  font-family: 'Courier New', monospace;
+  font-size: 0.78rem;
+  color: var(--p-surface-600);
+}
+
+.text-muted {
+  color: var(--p-surface-400);
+  font-size: 0.82rem;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.25rem;
+}

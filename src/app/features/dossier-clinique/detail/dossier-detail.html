@@ -1,0 +1,281 @@
+@if (patient(); as p) {
+<div class="page">
+
+  <!-- Header patient -->
+  <div class="page__header">
+    <div class="patient-header">
+      <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-sm" [routerLink]="['/dossier-clinique']"></button>
+      <p-avatar [label]="initiales()" shape="circle" size="large" styleClass="patient-header__avatar" />
+      <div>
+        <h1 class="patient-header__name">{{ nomComplet() }}</h1>
+        <div class="patient-header__meta">
+          <span>{{ age() }} ans · {{ p.sexe === 'M' ? 'Masculin' : 'Féminin' }}</span>
+          <span class="sep">·</span>
+          <span class="mono">{{ p.numeroDossier }}</span>
+          @if (p.groupeSanguin) {
+            <span class="sep">·</span>
+            <span class="groupe-sanguin">{{ p.groupeSanguin }}</span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="page__actions">
+      <button pButton type="button" label="Fiche ADT" icon="pi pi-id-card" class="p-button-outlined p-button-secondary" [routerLink]="['/adt', p.id]"></button>
+    </div>
+  </div>
+
+  <!-- Alerte allergies -->
+  @if (allergies().length > 0) {
+    <div class="allergie-alert">
+      <i class="pi pi-exclamation-circle"></i>
+      <div>
+        <strong>⚠ Allergies connues :</strong>
+        @for (a of allergies(); track a.id) {
+          <span class="allergie-pill">{{ a.description }}</span>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Onglets -->
+  <p-tabs value="consultations">
+    <p-tablist>
+      <p-tab value="consultations">
+        <i class="pi pi-file-edit"></i> Consultations ({{ consultations().length }})
+      </p-tab>
+      <p-tab value="labo">
+        <i class="pi pi-chart-bar"></i> Laboratoire ({{ resultatsLabo().length }})
+        @if (resultatsLabo().length > 0 && resultatsLabo().some(r => r.statut === 'Critique')) {
+          <span class="tab-badge tab-badge--danger">!</span>
+        }
+      </p-tab>
+      <p-tab value="antecedents">
+        <i class="pi pi-history"></i> Antécédents ({{ antecedents().length }})
+      </p-tab>
+      <p-tab value="facturation">
+        <i class="pi pi-wallet"></i> Facturation ({{ factures().length }})
+      </p-tab>
+    </p-tablist>
+
+    <!-- Consultations -->
+    <p-tabpanels>
+      <p-tabpanel value="consultations">
+        @if (consultations().length > 0) {
+          <div class="consultations-timeline">
+            @for (c of consultations(); track c.id) {
+              <div class="timeline-item">
+                <div class="timeline-item__dot" [class.timeline-item__dot--draft]="c.statut === 'Brouillon'"></div>
+                <div class="timeline-item__content">
+                  <div class="timeline-item__header">
+                    <div class="timeline-item__meta">
+                      <span class="timeline-item__date">{{ c.date | date:'dd MMMM yyyy HH:mm' :'fr' }}</span>
+                      <span class="timeline-item__medecin">{{ c.medecin }}</span>
+                      <span class="timeline-item__service">{{ c.service }}</span>
+                    </div>
+                    <p-tag [value]="c.statut" [severity]="c.statut === 'Validée' ? 'success' : 'warn'" />
+                  </div>
+
+                  <p class="timeline-item__motif">{{ c.motif }}</p>
+
+                  <div class="vitaux-bar">
+                    <i class="pi pi-heart-fill"></i>
+                    <span>{{ signesVitauxLabel(c) }}</span>
+                  </div>
+
+                  <p-divider />
+
+                  <div class="consult-sections">
+                    <div class="consult-section">
+                      <h4 class="section-title"><i class="pi pi-comment"></i> Anamnèse</h4>
+                      <p class="consult-text">{{ c.anamnese }}</p>
+                    </div>
+
+                    <div class="consult-section">
+                      <h4 class="section-title"><i class="pi pi-search"></i> Examen physique</h4>
+                      <p class="consult-text">{{ c.examenPhysique }}</p>
+                    </div>
+
+                    <!-- Diagnostics -->
+                    @if (c.diagnostics.length > 0) {
+                      <div class="consult-section">
+                        <h4 class="section-title"><i class="pi pi-tag"></i> Diagnostics</h4>
+                        <div class="diagnostics-list">
+                          @for (d of c.diagnostics; track d.id) {
+                            <div class="diagnostic-item" [class.diagnostic-item--secondaire]="d.type === 'Secondaire'">
+                              <div class="diagnostic-item__header">
+                                <span class="icd-code">{{ d.codeICD10 }}</span>
+                                <p-tag [value]="d.type" [severity]="d.type === 'Principal' ? 'info' : 'secondary'" />
+                              </div>
+                              <span class="diagnostic-item__libelle">{{ d.libelle }}</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Prescriptions -->
+                    @if (c.prescriptions.length > 0) {
+                      <div class="consult-section">
+                        <h4 class="section-title"><i class="pi pi-heart"></i> Prescriptions</h4>
+                        <div class="prescriptions-list">
+                          @for (rx of c.prescriptions; track rx.medicamentId) {
+                            <div class="prescription-item">
+                              <i class="pi pi-circle-fill prescription-item__dot"></i>
+                              <div>
+                                <span class="prescription-item__name">{{ rx.nomMedicament }}</span>
+                                <span class="prescription-item__posologie">{{ rx.posologie }} — {{ rx.duree }}</span>
+                              </div>
+                              <span class="prescription-item__qty">× {{ rx.quantite }}</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Examens demandés -->
+                    @if (c.examensDemandes.length > 0) {
+                      <div class="consult-section">
+                        <h4 class="section-title"><i class="pi pi-chart-bar"></i> Examens demandés</h4>
+                        <div class="examens-list">
+                          @for (ex of c.examensDemandes; track ex) {
+                            <span class="examen-pill">{{ ex }}</span>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Notes évolution -->
+                    @if (c.notesEvolution) {
+                      <div class="consult-section">
+                        <h4 class="section-title"><i class="pi pi-pencil"></i> Notes d'évolution</h4>
+                        <p class="consult-text evolution-note">{{ c.notesEvolution }}</p>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-file-edit"></i>
+            <span>Aucune consultation enregistrée pour ce patient.</span>
+          </div>
+        }
+      </p-tabpanel>
+
+      <!-- Laboratoire -->
+      <p-tabpanel value="labo">
+        <p-table [value]="resultatsLabo()" styleClass="p-datatable-sm p-datatable-striped">
+          <ng-template #header>
+            <tr>
+              <th>Examen</th>
+              <th>Code LOINC</th>
+              <th>Résultat</th>
+              <th>Référence</th>
+              <th>Unité</th>
+              <th>Technicien</th>
+              <th>Date demande</th>
+              <th>Statut</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-r>
+            <tr [class.row-critique]="r.statut === 'Critique'">
+              <td><strong>{{ r.typeExamen }}</strong></td>
+              <td><span class="mono">{{ r.codeLOINC }}</span></td>
+              <td>
+                @if (r.resultat) {
+                  <span [class.text-critique]="r.statut === 'Critique'">{{ r.resultat }}</span>
+                } @else {
+                  <span class="text-muted">En attente…</span>
+                }
+              </td>
+              <td class="text-muted">{{ r.valeurReference ?? '—' }}</td>
+              <td class="text-muted">{{ r.unite ?? '—' }}</td>
+              <td>{{ r.laborantin ?? '—' }}</td>
+              <td>{{ r.dateDemande | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td><p-tag [value]="r.statut" [severity]="statutLaboSeverity(r.statut)" /></td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="8"><div class="empty-state"><i class="pi pi-chart-bar"></i><span>Aucun résultat de laboratoire.</span></div></td></tr>
+          </ng-template>
+        </p-table>
+      </p-tabpanel>
+
+      <!-- Antécédents -->
+      <p-tabpanel value="antecedents">
+        @if (antecedents().length > 0) {
+          <div class="antecedents-grid">
+            @for (a of antecedents(); track a.id) {
+              <div class="antecedent-card" [class.antecedent-card--allergie]="a.type === 'Allergie'">
+                <div class="antecedent-card__header">
+                  <p-tag [value]="a.type" [severity]="a.type === 'Allergie' ? 'danger' : a.type === 'Vaccination' ? 'success' : a.type === 'Chirurgical' ? 'warn' : 'secondary'" />
+                  @if (a.severite) {
+                    <span class="severite-badge" [class.severite-badge--severe]="a.severite === 'Sévère'" [class.severite-badge--modere]="a.severite === 'Modérée'">{{ a.severite }}</span>
+                  }
+                </div>
+                <p class="antecedent-card__desc">{{ a.description }}</p>
+                @if (a.date) {
+                  <span class="antecedent-card__date"><i class="pi pi-calendar"></i> {{ a.date | date:'MM/yyyy' }}</span>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-history"></i>
+            <span>Aucun antécédent médical enregistré.</span>
+          </div>
+        }
+      </p-tabpanel>
+
+      <!-- Facturation -->
+      <p-tabpanel value="facturation">
+        @if (factures().length > 0) {
+          <p-table [value]="factures()" styleClass="p-datatable-sm p-datatable-striped">
+            <ng-template #header>
+              <tr>
+                <th>N° Facture</th>
+                <th>Date émission</th>
+                <th>Montant total</th>
+                <th>Montant payé</th>
+                <th>Reste à payer</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-f>
+              <tr>
+                <td><span class="mono">{{ f.numero }}</span></td>
+                <td>{{ f.dateEmission | date:'dd/MM/yyyy' }}</td>
+                <td class="table-amount">{{ formatMontant(f.montantTotal) }}</td>
+                <td class="table-amount text-green">{{ formatMontant(f.montantPaye) }}</td>
+                <td class="table-amount" [class.text-red]="f.montantRestant > 0">{{ formatMontant(f.montantRestant) }}</td>
+                <td>
+                  <p-tag [value]="f.statut" [severity]="f.statut === 'Payée' ? 'success' : f.statut === 'En attente' ? 'danger' : 'warn'" />
+                </td>
+                <td>
+                  <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-sm" [routerLink]="['/facturation', f.id]"></button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-wallet"></i>
+            <span>Aucune facture pour ce patient.</span>
+          </div>
+        }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+
+</div>
+} @else {
+  <div class="empty-state" style="margin-top:4rem">
+    <i class="pi pi-user-minus"></i>
+    <span>Patient introuvable.</span>
+    <button pButton type="button" label="Retour" icon="pi pi-arrow-left" class="p-button-outlined" [routerLink]="['/dossier-clinique']"></button>
+  </div>
+}

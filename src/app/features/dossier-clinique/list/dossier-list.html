@@ -1,0 +1,107 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Dossiers Cliniques (EMR)</h1>
+      <p class="page__subtitle">Consultation et gestion des dossiers médicaux électroniques</p>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <p-card styleClass="kpi-card kpi-card--blue">
+      <div class="kpi-card__content">
+        <div class="kpi-card__icon"><i class="pi pi-file-edit"></i></div>
+        <div>
+          <span class="kpi-card__value">{{ totalConsultations() }}</span>
+          <span class="kpi-card__label">Consultations enregistrées</span>
+        </div>
+      </div>
+    </p-card>
+    <p-card styleClass="kpi-card kpi-card--red">
+      <div class="kpi-card__content">
+        <div class="kpi-card__icon"><i class="pi pi-exclamation-circle"></i></div>
+        <div>
+          <span class="kpi-card__value">{{ resultatsCritiques() }}</span>
+          <span class="kpi-card__label">Résultats critiques à examiner</span>
+        </div>
+      </div>
+    </p-card>
+    <p-card styleClass="kpi-card kpi-card--orange">
+      <div class="kpi-card__content">
+        <div class="kpi-card__icon"><i class="pi pi-spin pi-spinner"></i></div>
+        <div>
+          <span class="kpi-card__value">{{ examensEnCours() }}</span>
+          <span class="kpi-card__label">Examens en cours</span>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <p-card>
+    <div class="filters-bar">
+      <div class="filters-bar__search">
+        <i class="pi pi-search filters-bar__search-icon"></i>
+        <input pInputText type="text" placeholder="Rechercher un patient…"
+          [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+      </div>
+      <span class="filters-bar__count">{{ patientsAvecDossier().length }} dossier(s)</span>
+    </div>
+
+    <p-table [value]="patientsAvecDossier()" [paginator]="true" [rows]="10" styleClass="p-datatable-striped p-datatable-sm">
+      <ng-template #header>
+        <tr>
+          <th>Patient</th>
+          <th style="width:70px">Âge</th>
+          <th style="width:60px">Sexe</th>
+          <th style="width:110px">Statut</th>
+          <th>Dernière consultation</th>
+          <th style="width:100px">Nb consultations</th>
+          <th style="width:100px">Labo</th>
+          <th style="width:80px">Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>
+            <div class="patient-cell">
+              <p-avatar [label]="initiales(item.patient)" shape="circle" styleClass="patient-cell__avatar" />
+              <div>
+                <a [routerLink]="['/dossier-clinique', item.patient.id]" class="table-link patient-cell__name">{{ nomComplet(item.patient) }}</a>
+                <span class="patient-cell__dossier">{{ item.patient.numeroDossier }}</span>
+              </div>
+            </div>
+          </td>
+          <td>{{ age(item.patient) }} ans</td>
+          <td><p-tag [value]="item.patient.sexe" [severity]="item.patient.sexe === 'M' ? 'info' : 'warn'" /></td>
+          <td><p-tag [value]="item.patient.statut" [severity]="item.patient.statut === 'Hospitalisé' ? 'info' : item.patient.statut === 'Ambulatoire' ? 'success' : 'secondary'" /></td>
+          <td>
+            @if (item.derniereConsultation) {
+              <div>
+                <span class="consult-date">{{ item.derniereConsultation.date | date:'dd/MM/yyyy' }}</span>
+                <span class="consult-motif">{{ item.derniereConsultation.motif | slice:0:55 }}…</span>
+              </div>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+          <td class="text-center">
+            <span class="consult-count">{{ item.nombreConsultations }}</span>
+          </td>
+          <td>
+            @if (item.critiques > 0) {
+              <p-tag [value]="item.critiques + ' critique(s)'" severity="danger" />
+            } @else {
+              <p-tag value="OK" severity="success" />
+            }
+          </td>
+          <td>
+            <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-sm"
+              [routerLink]="['/dossier-clinique', item.patient.id]" pTooltip="Ouvrir le dossier"></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="8"><div class="empty-state"><i class="pi pi-file"></i><span>Aucun dossier clinique trouvé.</span></div></td></tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>

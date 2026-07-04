@@ -1,0 +1,262 @@
+// ─────────────────────────────────────────────────────────────
+// STYLES PARTAGÉS — utilisés dans toutes les pages "feature"
+// Importer avec: @use 'core/styles/shared' as *;  (ou via styles.scss global)
+// ─────────────────────────────────────────────────────────────
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page__title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--p-surface-900);
+  margin: 0 0 0.25rem 0;
+}
+
+.page__subtitle {
+  font-size: 0.9rem;
+  color: var(--p-surface-500);
+  margin: 0;
+}
+
+.page__actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+// ───────────── KPI Cards ─────────────
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+::ng-deep .kpi-card {
+  .p-card-body {
+    padding: 1.25rem 1.35rem;
+  }
+  .p-card-content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+}
+
+.kpi-card__content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.kpi-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+
+  ::ng-deep .kpi-card--blue & { background: #e3f1fa; color: #0d6caa; }
+  ::ng-deep .kpi-card--green & { background: #e4f7ee; color: #16936a; }
+  ::ng-deep .kpi-card--orange & { background: #fef1e2; color: #d27a17; }
+  ::ng-deep .kpi-card--purple & { background: #f0ecfb; color: #6e4fc7; }
+  ::ng-deep .kpi-card--red & { background: #fbe9e8; color: #c0392b; }
+}
+
+.kpi-card__value {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--p-surface-900);
+  line-height: 1.2;
+}
+
+.kpi-card__label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--p-surface-500);
+  margin-top: 2px;
+}
+
+.kpi-card__footer {
+  font-size: 0.78rem;
+  color: var(--p-surface-500);
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--p-surface-100);
+}
+
+.kpi-card__divider {
+  margin: 0 0.4rem;
+}
+
+::ng-deep .kpi-card__progress {
+  height: 6px !important;
+  margin: 0.2rem 0;
+
+  .p-progressbar-value {
+    background: var(--p-primary-500);
+  }
+}
+
+// ───────────── Alert banner ─────────────
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fef1e2;
+  border: 1px solid #f6d9ad;
+  color: #7a4a06;
+  padding: 0.85rem 1.15rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+
+  i {
+    font-size: 1.1rem;
+    color: #d27a17;
+  }
+}
+
+// ───────────── Charts ─────────────
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1.25rem;
+}
+
+.chart-container {
+  padding: 0.5rem 0 0 0;
+}
+
+::ng-deep .chart-card .p-card-title,
+::ng-deep .table-card .p-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--p-surface-800);
+}
+
+// ───────────── Tables ─────────────
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 1.25rem;
+}
+
+.table-link {
+  color: var(--p-primary-600);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.table-amount {
+  font-weight: 600;
+  color: var(--p-surface-800);
+  white-space: nowrap;
+}
+
+.table-empty {
+  text-align: center;
+  color: var(--p-surface-400);
+  padding: 1.5rem 0 !important;
+  font-size: 0.85rem;
+}
+
+.table-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+// ───────────── Severity badges custom colors ─────────────
+::ng-deep .severity-rupture { background: #fbe9e8 !important; color: #c0392b !important; }
+::ng-deep .severity-critique { background: #fef1e2 !important; color: #d27a17 !important; }
+::ng-deep .severity-normal { background: #e4f7ee !important; color: #16936a !important; }
+
+// ───────────── Detail panels (used in detail views) ─────────────
+.detail-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.info-row__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--p-surface-400);
+  font-weight: 600;
+}
+
+.info-row__value {
+  font-size: 0.92rem;
+  color: var(--p-surface-800);
+  font-weight: 500;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--p-surface-800);
+  margin: 0 0 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  i {
+    color: var(--p-primary-500);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1rem;
+  color: var(--p-surface-400);
+  text-align: center;
+
+  i {
+    font-size: 2rem;
+    color: var(--p-surface-300);
+  }
+
+  span {
+    font-size: 0.88rem;
+  }
+}

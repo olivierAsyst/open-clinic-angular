@@ -1,0 +1,33 @@
+@use '../../../core/styles/shared';
+
+.filters-bar {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+  &__search { position: relative; flex: 1; min-width: 260px;
+    input { width: 100%; padding-left: 2.4rem !important; }
+  }
+  &__search-icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--p-surface-400); }
+  &__select { min-width: 200px; }
+  &__count { font-size: 0.82rem; color: var(--p-surface-500); margin-left: auto; }
+}
+
+.kpi-card__value--sm { font-size: 1.1rem !important; }
+
+.chart-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  &__container { padding: 0.25rem 0; }
+}
+
+.patient-name { font-weight: 600; color: var(--p-surface-900); }
+.mono { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--p-surface-600); }
+.table-amount { font-weight: 600; white-space: nowrap; }
+.text-green { color: #16936a; }
+.text-red { color: #c0392b; }
+.text-muted { color: var(--p-surface-400); font-size: 0.82rem; }
+
+.assurance-info {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.78rem; color: #16936a; font-weight: 500;
+  i { font-size: 0.72rem; }
+}

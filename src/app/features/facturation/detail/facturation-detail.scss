@@ -1,0 +1,198 @@
+@use '../../../core/styles/shared';
+
+.facture-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.5rem;
+  align-items: start;
+
+  @media (max-width: 1100px) { grid-template-columns: 1fr; }
+}
+
+.left-col, .right-col { display: flex; flex-direction: column; gap: 1.25rem; }
+
+// En-tête facture
+.facture-header-card { }
+
+.facture-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+
+    i { font-size: 2rem; color: var(--p-primary-500); }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+
+      strong { font-size: 1rem; color: var(--p-surface-900); }
+      span { font-size: 0.78rem; color: var(--p-surface-400); }
+    }
+  }
+
+  &__num {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+  }
+}
+
+.facture-num {
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--p-surface-800);
+}
+
+.facture-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.facture-partie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  &__label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--p-surface-400);
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+
+  strong { font-size: 0.9rem; color: var(--p-surface-900); }
+  span { font-size: 0.8rem; color: var(--p-surface-500); }
+}
+
+// Table lignes
+.ligne-libelle { display: block; font-size: 0.88rem; font-weight: 600; color: var(--p-surface-900); }
+.ligne-type { display: block; font-size: 0.72rem; color: var(--p-surface-400); }
+
+.table-amount { font-weight: 600; white-space: nowrap; text-align: right !important; }
+.text-center { text-align: center !important; }
+.text-green { color: #16936a; }
+.text-red { color: #c0392b; }
+.text-muted { color: var(--p-surface-300); font-weight: 400; }
+.text-bold { font-weight: 700; }
+
+::ng-deep .p-datatable-tfoot > tr > td {
+  background: var(--p-surface-50) !important;
+}
+
+.total-row td { border-top: 2px solid var(--p-surface-300) !important; }
+.total-value { font-size: 1rem !important; }
+
+// Récap financier
+.recap-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.recap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--p-surface-600);
+
+  &.text-green { color: #16936a; }
+
+  &--total {
+    color: var(--p-surface-900);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.4rem 0;
+  }
+
+  &--settled { color: #16936a !important; }
+}
+
+.recap-amount { font-weight: 600; }
+
+.recap-amount--big {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #c0392b;
+
+  .recap-row--settled & { color: #16936a !important; }
+}
+
+::ng-deep .recap-divider { margin: 0.4rem 0 !important; }
+
+.recap-usd {
+  font-size: 0.78rem;
+  color: var(--p-surface-400);
+  text-align: right;
+  margin-top: -0.3rem;
+
+  span { font-style: italic; }
+}
+
+// Paiements
+.paiements-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.paiement-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--p-surface-50);
+  border: 1px solid var(--p-surface-200);
+  border-radius: 10px;
+
+  &__icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--p-primary-50);
+    color: var(--p-primary-600);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  &__mode { font-size: 0.87rem; font-weight: 600; color: var(--p-surface-800); }
+  &__date { font-size: 0.72rem; color: var(--p-surface-400); }
+  &__ref { font-size: 0.72rem; color: var(--p-primary-500); font-family: 'Courier New', monospace; }
+
+  &__montant { font-weight: 700; font-size: 0.95rem; color: #16936a; white-space: nowrap; }
+}
+
+// Dialog paiement
+.paiement-form { display: flex; flex-direction: column; gap: 1.1rem; padding: 0.25rem 0; }
+
+.paiement-form__info {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.7rem 0.9rem; background: #fef6f6; border-radius: 8px; border: 1px solid #f5c6c6;
+  font-size: 0.88rem; color: var(--p-surface-600);
+
+  strong { font-size: 1rem; }
+}
+
+.form-field {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  label { font-size: 0.82rem; font-weight: 600; color: var(--p-surface-700); }
+  small { color: var(--p-surface-400); font-size: 0.78rem; }
+  ::ng-deep .p-select, ::ng-deep .p-inputnumber { width: 100%; }
+}
+
+.form-actions {
+  display: flex; justify-content: flex-end; gap: 0.6rem;
+  padding-top: 0.75rem; border-top: 1px solid var(--p-surface-100);
+}

@@ -1,0 +1,151 @@
+<div class="page">
+
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Admissions — ADT</h1>
+      <p class="page__subtitle">Gestion des admissions, transferts et sorties de patients</p>
+    </div>
+    <div class="page__actions">
+      <button pButton type="button" label="Nouvelle admission" icon="pi pi-plus" [routerLink]="['/adt/admission']"></button>
+    </div>
+  </div>
+
+  <!-- KPIs rapides -->
+  <div class="adt-kpis">
+    <div class="adt-kpi">
+      <span class="adt-kpi__value">{{ totalPatients() }}</span>
+      <span class="adt-kpi__label">Total patients</span>
+    </div>
+    <div class="adt-kpi adt-kpi--blue">
+      <span class="adt-kpi__value">{{ patientsHospitalises() }}</span>
+      <span class="adt-kpi__label">Hospitalisés</span>
+    </div>
+    <div class="adt-kpi adt-kpi--green">
+      <span class="adt-kpi__value">{{ litsDisponibles() }}</span>
+      <span class="adt-kpi__label">Lits disponibles</span>
+    </div>
+    <div class="adt-kpi adt-kpi--orange">
+      <span class="adt-kpi__value">{{ tauxOccupation() }}%</span>
+      <span class="adt-kpi__label">Taux d'occupation</span>
+    </div>
+  </div>
+
+  <p-card>
+    <!-- Barre de recherche + filtres -->
+    <div class="filters-bar">
+      <div class="filters-bar__search">
+        <i class="pi pi-search filters-bar__search-icon"></i>
+        <input
+          pInputText
+          type="text"
+          placeholder="Rechercher par nom, N° dossier, téléphone…"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+        />
+      </div>
+
+      <p-select
+        [options]="statutOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Tous les statuts"
+        [ngModel]="filtreStatut()"
+        (ngModelChange)="filtreStatut.set($event)"
+        styleClass="filters-bar__select"
+      />
+
+      @if (searchTerm() || filtreStatut()) {
+        <button pButton type="button" label="Effacer filtres" icon="pi pi-times" class="p-button-outlined p-button-secondary p-button-sm" (click)="resetFiltres()"></button>
+      }
+
+      <span class="filters-bar__count">{{ patientsFiltres().length }} résultat(s)</span>
+    </div>
+
+    <!-- Tableau patients -->
+    <p-table
+      [value]="patientsFiltres()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      styleClass="p-datatable-striped p-datatable-sm"
+      [tableStyle]="{ 'min-width': '900px' }"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Patient</th>
+          <th style="width:70px">Âge</th>
+          <th style="width:60px">Sexe</th>
+          <th>Téléphone</th>
+          <th>N° Dossier</th>
+          <th>Assurance</th>
+          <th style="width:130px">Statut</th>
+          <th style="width:80px">Allergies</th>
+          <th style="width:100px">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-p>
+        <tr>
+          <td>
+            <div class="patient-cell">
+              <p-avatar [label]="initiales(p)" shape="circle" styleClass="patient-cell__avatar" />
+              <div>
+                <a [routerLink]="['/adt', p.id]" class="table-link patient-cell__name">{{ nomComplet(p) }}</a>
+                <span class="patient-cell__dossier">{{ p.commune }}, {{ p.ville }}</span>
+              </div>
+            </div>
+          </td>
+          <td>{{ age(p) }} ans</td>
+          <td>
+            <p-tag
+              [value]="p.sexe"
+              [severity]="p.sexe === 'M' ? 'info' : 'warn'"
+            />
+          </td>
+          <td>{{ p.telephone }}</td>
+          <td><span class="mono">{{ p.numeroDossier }}</span></td>
+          <td>
+            @if (p.assurance && p.assurance.type !== 'Aucune') {
+              <span class="assurance-badge">
+                <i class="pi pi-shield"></i> {{ p.assurance.type }} {{ p.assurance.tauxCouverture }}%
+              </span>
+            } @else {
+              <span class="text-muted">Aucune</span>
+            }
+          </td>
+          <td><p-tag [value]="p.statut" [severity]="statutSeverity(p.statut)" /></td>
+          <td>
+            @if (p.allergies.length > 0) {
+              <p-tag
+                [value]="p.allergies.length + ' allergie(s)'"
+                severity="danger"
+                [pTooltip]="p.allergies.join(', ')"
+                tooltipPosition="left"
+              />
+            } @else {
+              <span class="text-muted">Aucune</span>
+            }
+          </td>
+          <td>
+            <div class="row-actions">
+              <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-sm" [routerLink]="['/adt', p.id]" pTooltip="Voir le dossier" tooltipPosition="left"></button>
+              <button pButton type="button" icon="pi pi-file-edit" class="p-button-text p-button-sm p-button-success" [routerLink]="['/dossier-clinique', p.id]" pTooltip="Dossier clinique" tooltipPosition="left"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" class="table-empty">
+            <div class="empty-state">
+              <i class="pi pi-search"></i>
+              <span>Aucun patient trouvé pour ces critères.</span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+</div>

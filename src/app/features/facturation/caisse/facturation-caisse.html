@@ -1,0 +1,94 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Caisse du jour</h1>
+      <p class="page__subtitle">Rapport de caisse — {{ dateAujourdhui | date:'EEEE dd MMMM yyyy' }}</p>
+    </div>
+    <div class="page__actions">
+      <button pButton type="button" label="Imprimer le rapport" icon="pi pi-print" class="p-button-outlined"></button>
+      <button pButton type="button" label="Retour facturation" icon="pi pi-arrow-left" class="p-button-outlined p-button-secondary" [routerLink]="['/facturation']"></button>
+    </div>
+  </div>
+
+  <!-- Total du jour -->
+  <div class="caisse-total-card">
+    <div class="caisse-total-card__icon"><i class="pi pi-wallet"></i></div>
+    <div>
+      <span class="caisse-total-card__label">Total encaissé (démonstration)</span>
+      <span class="caisse-total-card__value">{{ formatMontant(totalEncaisseJour()) }}</span>
+      <span class="caisse-total-card__usd">≈ {{ facturationService.convertirEnUSD(totalEncaisseJour()) | number:'1.2-2' }} USD</span>
+    </div>
+    <div class="caisse-total-card__count">
+      <span>{{ tousLesPaiements().length }}</span>
+      <small>transactions</small>
+    </div>
+  </div>
+
+  <div class="caisse-grid">
+
+    <!-- Tableau des transactions -->
+    <p-card header="Toutes les transactions">
+      <p-table [value]="tousLesPaiements()" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-striped">
+        <ng-template #header>
+          <tr>
+            <th>Date / Heure</th>
+            <th>Patient</th>
+            <th>Facture</th>
+            <th>Mode</th>
+            <th style="width:140px">Montant</th>
+            <th>Référence</th>
+            <th>Caissier</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-p>
+          <tr>
+            <td>{{ p.date | date:'dd/MM HH:mm' }}</td>
+            <td><strong>{{ p.patientNom }}</strong></td>
+            <td><span class="mono">{{ p.factureNumero }}</span></td>
+            <td>
+              <div class="mode-cell">
+                <i [class]="modeIcon(p.mode)"></i>
+                {{ p.mode }}
+              </div>
+            </td>
+            <td class="table-amount text-green">{{ formatMontant(p.montant, p.devise) }}</td>
+            <td><span class="mono ref">{{ p.reference ?? '—' }}</span></td>
+            <td>{{ p.caissier }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr><td colspan="7"><div class="empty-state"><i class="pi pi-wallet"></i><span>Aucune transaction enregistrée.</span></div></td></tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+
+    <!-- Récap par mode -->
+    <div class="right-panel">
+      <p-card header="Récapitulatif par mode">
+        <div class="mode-recap-list">
+          @for (m of recapModes(); track m.mode) {
+            <div class="mode-recap-item">
+              <div class="mode-recap-item__label">
+                <i [class]="modeIcon(m.mode)"></i>
+                <span>{{ m.mode }}</span>
+              </div>
+              <span class="mode-recap-item__montant">{{ formatMontant(m.montant) }}</span>
+            </div>
+          }
+        </div>
+        <p-divider />
+        <div class="recap-total">
+          <span>Total</span>
+          <strong>{{ formatMontant(totalEncaisseJour()) }}</strong>
+        </div>
+      </p-card>
+
+      <p-card header="Répartition graphique">
+        <div style="height: 220px;">
+          <p-chart type="pie" [data]="chartData()" [options]="chartOptions" height="220px" />
+        </div>
+      </p-card>
+    </div>
+
+  </div>
+</div>

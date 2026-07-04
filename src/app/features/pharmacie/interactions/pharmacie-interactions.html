@@ -1,0 +1,114 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Interactions Médicamenteuses</h1>
+      <p class="page__subtitle">Vérification des interactions via RxNorm (National Library of Medicine)</p>
+    </div>
+    <button pButton type="button" label="Retour stock" icon="pi pi-arrow-left" class="p-button-outlined p-button-secondary" [routerLink]="['/pharmacie']"></button>
+  </div>
+
+  <!-- Outil de vérification -->
+  <p-card header="Vérifier une combinaison médicamenteuse">
+    <div class="check-form">
+      <div class="check-form__field">
+        <label>Sélectionner les médicaments à vérifier</label>
+        <p-multiselect
+          [options]="dciOptions()"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Choisir 2 médicaments ou plus…"
+          [ngModel]="dciSelectionnees()"
+          (ngModelChange)="dciSelectionnees.set($event)"
+          [maxSelectedLabels]="5"
+          [filter]="true"
+          filterPlaceholder="Rechercher un médicament…"
+          styleClass="check-form__multiselect"
+          appendTo="body"
+        />
+      </div>
+      <div class="check-form__actions">
+        <button pButton type="button" label="Effacer" icon="pi pi-times"
+          class="p-button-outlined p-button-secondary"
+          [disabled]="dciSelectionnees().length === 0"
+          (click)="resetVerification()"></button>
+        <button pButton type="button" label="Vérifier les interactions" icon="pi pi-bolt"
+          [disabled]="dciSelectionnees().length < 2"
+          (click)="verifier()"></button>
+      </div>
+    </div>
+
+    @if (dciSelectionnees().length >= 2) {
+      <div class="selected-meds">
+        <span class="selected-meds__label">Médicaments sélectionnés :</span>
+        @for (dci of dciSelectionnees(); track dci) {
+          <span class="selected-meds__pill">{{ dci }}</span>
+        }
+      </div>
+    }
+
+    @if (interactionsDetectees().length > 0) {
+      <p-divider />
+      <div class="result-header result-header--warn">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span><strong>{{ interactionsDetectees().length }} interaction(s) détectée(s)</strong> pour cette combinaison médicamenteuse.</span>
+      </div>
+      <div class="interactions-result">
+        @for (inter of interactionsDetectees(); track inter.medicamentA + inter.medicamentB) {
+          <div class="interaction-card" [class.interaction-card--danger]="inter.severite === 'Contre-indiquée' || inter.severite === 'Majeure'" [class.interaction-card--warn]="inter.severite === 'Modérée'">
+            <div class="interaction-card__header">
+              <i [class]="severiteIcon(inter.severite)"></i>
+              <div class="interaction-card__meds">
+                <span class="med-name">{{ inter.medicamentA }}</span>
+                <i class="pi pi-arrows-h"></i>
+                <span class="med-name">{{ inter.medicamentB }}</span>
+              </div>
+              <p-tag [value]="inter.severite" [severity]="severiteSeverity(inter.severite)" />
+            </div>
+            <p class="interaction-card__desc">{{ inter.description }}</p>
+            <div class="interaction-card__recommandation">
+              <i class="pi pi-lightbulb"></i>
+              <span>{{ inter.recommandation }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (dciSelectionnees().length >= 2 && interactionsDetectees().length === 0) {
+      <p-divider />
+      <div class="result-header result-header--ok">
+        <i class="pi pi-check-circle"></i>
+        <span><strong>Aucune interaction connue</strong> dans notre base pour cette combinaison. Restez vigilant et consultez les ressources RxNorm si nécessaire.</span>
+      </div>
+    }
+  </p-card>
+
+  <!-- Base complète des interactions référencées -->
+  <p-card header="Base de données des interactions référencées">
+    <p-table [value]="allInteractions()" styleClass="p-datatable-sm p-datatable-striped">
+      <ng-template #header>
+        <tr>
+          <th>Médicament A</th>
+          <th>Médicament B</th>
+          <th style="width:160px">Sévérité</th>
+          <th>Description</th>
+          <th>Recommandation</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-inter>
+        <tr>
+          <td><strong class="med-dci">{{ inter.medicamentA }}</strong></td>
+          <td><strong class="med-dci">{{ inter.medicamentB }}</strong></td>
+          <td>
+            <p-tag [value]="inter.severite" [severity]="severiteSeverity(inter.severite)" />
+          </td>
+          <td><span class="inter-desc">{{ inter.description }}</span></td>
+          <td><span class="inter-reco">{{ inter.recommandation }}</span></td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="5"><div class="empty-state"><i class="pi pi-database"></i><span>Aucune interaction référencée.</span></div></td></tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>

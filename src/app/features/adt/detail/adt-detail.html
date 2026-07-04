@@ -1,0 +1,300 @@
+@if (patient(); as p) {
+<div class="page">
+
+  <!-- Header -->
+  <div class="page__header">
+    <div class="patient-header">
+      <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-sm" [routerLink]="['/adt']"></button>
+      <p-avatar [label]="initiales()" shape="circle" size="large" styleClass="patient-header__avatar" />
+      <div>
+        <h1 class="patient-header__name">{{ nomComplet() }}</h1>
+        <div class="patient-header__meta">
+          <span>{{ age() }} ans</span>
+          <span class="sep">·</span>
+          <span>{{ p.sexe === 'M' ? 'Masculin' : 'Féminin' }}</span>
+          <span class="sep">·</span>
+          <span class="mono">{{ p.numeroDossier }}</span>
+          <span class="sep">·</span>
+          <p-tag [value]="p.statut" [severity]="statutSeverity(p.statut)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="page__actions">
+      <button pButton type="button" label="Dossier clinique" icon="pi pi-file-edit" class="p-button-outlined" [routerLink]="['/dossier-clinique', p.id]"></button>
+      <button pButton type="button" label="Facturation" icon="pi pi-wallet" class="p-button-outlined p-button-secondary" [routerLink]="['/facturation']"></button>
+    </div>
+  </div>
+
+  <!-- Alerte allergies -->
+  @if (allergies().length > 0) {
+    <div class="allergie-alert">
+      <i class="pi pi-exclamation-circle"></i>
+      <div>
+        <strong>⚠ Allergies connues :</strong>
+        @for (a of allergies(); track a.id) {
+          <span class="allergie-pill">{{ a.description }}</span>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="detail-grid">
+
+    <!-- COLONNE GAUCHE — Identité + épisode en cours -->
+    <div class="left-column">
+
+      <!-- Identité administrative -->
+      <p-card header="Identité administrative">
+        <div class="info-block">
+          <div class="info-row">
+            <span class="info-row__label">Nom complet</span>
+            <span class="info-row__value">{{ nomComplet() }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row__label">Date de naissance</span>
+            <span class="info-row__value">{{ p.dateNaissance | date:'dd/MM/yyyy' }} ({{ age() }} ans)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row__label">Lieu de naissance</span>
+            <span class="info-row__value">{{ p.lieuNaissance }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row__label">Adresse</span>
+            <span class="info-row__value">{{ p.adresse }}, {{ p.commune }}, {{ p.ville }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row__label">Téléphone</span>
+            <span class="info-row__value">{{ p.telephone }}</span>
+          </div>
+          @if (p.telephoneUrgence) {
+            <div class="info-row">
+              <span class="info-row__label">Contact urgence</span>
+              <span class="info-row__value">{{ p.contactUrgenceNom }} — {{ p.telephoneUrgence }}</span>
+            </div>
+          }
+          <div class="info-row">
+            <span class="info-row__label">Profession</span>
+            <span class="info-row__value">{{ p.profession ?? 'Non renseignée' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-row__label">Groupe sanguin</span>
+            <span class="info-row__value">
+              @if (p.groupeSanguin) {
+                <span class="groupe-sanguin">{{ p.groupeSanguin }}</span>
+              } @else {
+                Non renseigné
+              }
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-row__label">Empreinte digitale</span>
+            <span class="info-row__value">
+              @if (p.empreinteEnregistree) {
+                <span class="empreinte-ok"><i class="pi pi-check-circle"></i> Enregistrée</span>
+              } @else {
+                <span class="empreinte-non"><i class="pi pi-times-circle"></i> Non enregistrée</span>
+              }
+            </span>
+          </div>
+        </div>
+      </p-card>
+
+      <!-- Assurance -->
+      <p-card header="Couverture & Assurance">
+        @if (p.assurance && p.assurance.type !== 'Aucune') {
+          <div class="info-block">
+            <div class="info-row">
+              <span class="info-row__label">Type</span>
+              <span class="info-row__value">{{ p.assurance.type }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Organisme</span>
+              <span class="info-row__value">{{ p.assurance.nom }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">N° Adhérent</span>
+              <span class="info-row__value mono">{{ p.assurance.numeroAdherent }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Taux de couverture</span>
+              <span class="info-row__value couverture-badge">{{ p.assurance.tauxCouverture }}%</span>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-shield"></i>
+            <span>Aucune couverture d'assurance enregistrée. Paiement direct (out-of-pocket).</span>
+          </div>
+        }
+      </p-card>
+
+      <!-- Episode en cours -->
+      @if (episodeEnCours(); as ep) {
+        <p-card styleClass="episode-en-cours-card">
+          <ng-template #header>
+            <div class="card-header-custom">
+              <i class="pi pi-clock"></i>
+              Épisode en cours
+              <p-tag value="Actif" severity="success" />
+            </div>
+          </ng-template>
+          <div class="info-block">
+            <div class="info-row">
+              <span class="info-row__label">Type</span>
+              <span class="info-row__value">{{ ep.type }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Service</span>
+              <span class="info-row__value">{{ ep.service }}</span>
+            </div>
+            @if (litActuel(); as lit) {
+              <div class="info-row">
+                <span class="info-row__label">Lit</span>
+                <span class="info-row__value">{{ lit.numero }} — {{ lit.salle }}</span>
+              </div>
+            }
+            <div class="info-row">
+              <span class="info-row__label">Médecin référent</span>
+              <span class="info-row__value">{{ ep.medecinReferent }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Date d'admission</span>
+              <span class="info-row__value">{{ ep.dateAdmission | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Motif</span>
+              <span class="info-row__value">{{ ep.motifAdmission }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Durée</span>
+              <span class="info-row__value">{{ dureeEpisode(ep) }}</span>
+            </div>
+          </div>
+        </p-card>
+      }
+
+      <!-- Balance financière -->
+      <p-card header="Solde financier">
+        <div class="balance-row">
+          <span class="balance-label">Total dû</span>
+          <span class="balance-amount" [class.balance-amount--red]="totalDu() > 0">{{ formatMontant(totalDu()) }}</span>
+        </div>
+        <p-divider />
+        <button pButton type="button" label="Voir les factures" icon="pi pi-wallet" class="p-button-text p-button-sm p-button-info" style="width:100%" [routerLink]="['/facturation']"></button>
+      </p-card>
+    </div>
+
+    <!-- COLONNE DROITE — Antécédents + Épisodes + Consultations -->
+    <div class="right-column">
+
+      <!-- Antécédents médicaux -->
+      <p-card header="Antécédents médicaux">
+        @if (antecedents().length > 0) {
+          <div class="antecedents-list">
+            @for (a of antecedents(); track a.id) {
+              <div class="antecedent-item" [class.antecedent-item--allergie]="a.type === 'Allergie'">
+                <div class="antecedent-item__type">
+                  <p-tag [value]="a.type" [severity]="a.type === 'Allergie' ? 'danger' : a.type === 'Vaccination' ? 'success' : 'secondary'" />
+                  @if (a.severite) {
+                    <span class="antecedent-item__severite">{{ a.severite }}</span>
+                  }
+                </div>
+                <span class="antecedent-item__desc">{{ a.description }}</span>
+                @if (a.date) {
+                  <span class="antecedent-item__date">{{ a.date | date:'MM/yyyy' }}</span>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-file"></i>
+            <span>Aucun antécédent médical enregistré.</span>
+          </div>
+        }
+      </p-card>
+
+      <!-- Historique des épisodes -->
+      <p-card header="Historique des épisodes de soins">
+        <p-table [value]="episodes()" styleClass="p-datatable-sm" [paginator]="episodes().length > 5" [rows]="5">
+          <ng-template #header>
+            <tr>
+              <th>Type</th>
+              <th>Service</th>
+              <th>Médecin</th>
+              <th>Date admission</th>
+              <th>Durée</th>
+              <th>Statut</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-ep>
+            <tr>
+              <td><p-tag [value]="ep.type" [severity]="episodeSeverity(ep)" /></td>
+              <td>{{ ep.service }}</td>
+              <td>{{ ep.medecinReferent }}</td>
+              <td>{{ ep.dateAdmission | date:'dd/MM/yyyy' }}</td>
+              <td>{{ dureeEpisode(ep) }}</td>
+              <td>
+                @if (ep.enCours) {
+                  <p-tag value="En cours" severity="success" />
+                } @else {
+                  <span class="sortie-motif">{{ ep.motifSortie }}</span>
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="6" class="table-empty">Aucun épisode enregistré.</td></tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+
+      <!-- Dernières consultations -->
+      <p-card header="Dernières consultations">
+        @if (consultations().length > 0) {
+          <div class="consultations-list">
+            @for (c of consultations().slice(0, 3); track c.id) {
+              <div class="consultation-item">
+                <div class="consultation-item__header">
+                  <div>
+                    <span class="consultation-item__date">{{ c.date | date:'dd/MM/yyyy HH:mm' }}</span>
+                    <span class="consultation-item__medecin">{{ c.medecin }}</span>
+                  </div>
+                  <p-tag [value]="c.statut" [severity]="c.statut === 'Validée' ? 'success' : 'warn'" />
+                </div>
+                <p class="consultation-item__motif">{{ c.motif }}</p>
+                @if (c.diagnostics.length > 0) {
+                  <div class="consultation-item__diags">
+                    @for (d of c.diagnostics; track d.id) {
+                      <span class="diag-pill" [class.diag-pill--secondary]="d.type === 'Secondaire'">
+                        <span class="diag-pill__code">{{ d.codeICD10 }}</span>
+                        {{ d.libelle }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="table-card__footer">
+            <button pButton type="button" label="Ouvrir le dossier clinique complet" icon="pi pi-arrow-right" iconPos="right" class="p-button-text p-button-sm" [routerLink]="['/dossier-clinique', p.id]"></button>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-file-edit"></i>
+            <span>Aucune consultation enregistrée pour ce patient.</span>
+          </div>
+        }
+      </p-card>
+
+    </div>
+  </div>
+</div>
+} @else {
+  <div class="empty-state" style="margin-top:4rem">
+    <i class="pi pi-user-minus"></i>
+    <span>Patient introuvable.</span>
+    <button pButton type="button" label="Retour à la liste" icon="pi pi-arrow-left" class="p-button-outlined" [routerLink]="['/adt']"></button>
+  </div>
+}

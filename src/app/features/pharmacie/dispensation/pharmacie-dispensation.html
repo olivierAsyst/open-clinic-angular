@@ -1,0 +1,172 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Pharmacie — Dispensation</h1>
+      <p class="page__subtitle">Suivi des ordonnances et dispensation des médicaments aux patients</p>
+    </div>
+    <div class="page__actions">
+      <button pButton type="button" label="Retour stock" icon="pi pi-arrow-left" class="p-button-outlined p-button-secondary" [routerLink]="['/pharmacie']"></button>
+    </div>
+  </div>
+
+  <!-- Alerte dispensations en attente -->
+  @if (dispensationsEnAttente().length > 0) {
+    <div class="pending-alert">
+      <i class="pi pi-clock"></i>
+      <span><strong>{{ dispensationsEnAttente().length }} dispensation(s)</strong> en attente ou partiellement dispensée(s) nécessitent une action.</span>
+    </div>
+  }
+
+  <p-card>
+    <div class="filters-bar">
+      <p-select
+        [options]="statutOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Tous les statuts"
+        [ngModel]="filtreStatut()"
+        (ngModelChange)="filtreStatut.set($event)"
+        styleClass="filters-bar__select"
+      />
+      <span class="filters-bar__count">{{ dispensationsFiltrees().length }} dispensation(s)</span>
+    </div>
+
+    <p-table
+      [value]="dispensationsFiltrees()"
+      [paginator]="true"
+      [rows]="10"
+      styleClass="p-datatable-sm p-datatable-striped"
+      [tableStyle]="{'min-width':'900px'}"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Patient</th>
+          <th>Date</th>
+          <th>Médicaments</th>
+          <th>Pharmacien</th>
+          <th style="width:140px">Montant total</th>
+          <th style="width:160px">Statut</th>
+          <th style="width:100px">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-d>
+        <tr [class.row-pending]="d.statut === 'En attente'">
+          <td>
+            <strong class="patient-name">{{ d.patientNom }}</strong>
+          </td>
+          <td>{{ d.date | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <div class="meds-summary">
+              @for (m of d.medicaments.slice(0, 2); track m.medicamentId) {
+                <span class="med-chip">{{ m.nomMedicament | slice:0:30 }}</span>
+              }
+              @if (d.medicaments.length > 2) {
+                <span class="med-chip med-chip--more">+{{ d.medicaments.length - 2 }} autre(s)</span>
+              }
+            </div>
+          </td>
+          <td>{{ d.pharmacien }}</td>
+          <td class="table-amount">{{ formatMontant(d.montantTotal) }}</td>
+          <td>
+            <p-tag [value]="d.statut" [severity]="statutSeverity(d.statut)" />
+          </td>
+          <td>
+            <div class="row-actions">
+              <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-sm"
+                pTooltip="Voir détail" (click)="ouvrirDetail(d)"></button>
+              @if (d.statut === 'En attente' || d.statut === 'Partiellement dispensé') {
+                <button pButton type="button" icon="pi pi-check" class="p-button-text p-button-sm p-button-success"
+                  pTooltip="Confirmer la dispensation" (click)="confirmerDispensation(d)"></button>
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <i class="pi pi-send"></i>
+              <span>Aucune dispensation pour ce filtre.</span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>
+
+<!-- Dialog détail dispensation -->
+<p-dialog
+  [(visible)]="detailVisible"
+  [modal]="true"
+  [style]="{'width':'600px'}"
+  [closable]="true"
+>
+  <ng-template #header>
+    <span>Détail de la dispensation</span>
+  </ng-template>
+
+  @if (dispensationSelectionnee(); as d) {
+    <div class="disp-detail">
+      <div class="disp-detail__meta">
+        <div class="info-row">
+          <span class="info-row__label">Patient</span>
+          <span class="info-row__value">{{ d.patientNom }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row__label">Pharmacien</span>
+          <span class="info-row__value">{{ d.pharmacien }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row__label">Date</span>
+          <span class="info-row__value">{{ d.date | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row__label">Statut</span>
+          <span class="info-row__value"><p-tag [value]="d.statut" [severity]="statutSeverity(d.statut)" /></span>
+        </div>
+      </div>
+
+      <p-divider />
+
+      <h4 class="section-title"><i class="pi pi-list"></i> Lignes de dispensation</h4>
+      <div class="lignes-list">
+        @for (ligne of d.medicaments; track ligne.medicamentId) {
+          <div class="ligne-item">
+            <div class="ligne-item__info">
+              <strong>{{ ligne.nomMedicament }}</strong>
+              <span>{{ ligne.posologie }}</span>
+            </div>
+            <div class="ligne-item__qty">
+              <span class="qty-dispensed" [class.qty-partial]="ligne.quantiteDispensee < ligne.quantitePresrite">
+                {{ ligne.quantiteDispensee }} / {{ ligne.quantitePresrite }}
+              </span>
+              <span class="qty-label">dispensés / prescrits</span>
+            </div>
+            <div class="ligne-item__montant">
+              {{ formatMontant(ligne.prixUnitaire * ligne.quantiteDispensee) }}
+            </div>
+          </div>
+        }
+      </div>
+
+      <p-divider />
+
+      <div class="disp-total">
+        <span>Montant total</span>
+        <strong class="disp-total__amount">{{ formatMontant(d.montantTotal) }}</strong>
+      </div>
+
+      @if (d.statut === 'En attente' || d.statut === 'Partiellement dispensé') {
+        <div class="disp-actions">
+          <button pButton type="button" label="Annuler" class="p-button-outlined p-button-secondary" (click)="detailVisible.set(false)"></button>
+          <button pButton type="button" label="Confirmer la dispensation" icon="pi pi-check"
+            (click)="confirmerDispensation(d)"></button>
+        </div>
+      }
+    </div>
+  }
+</p-dialog>

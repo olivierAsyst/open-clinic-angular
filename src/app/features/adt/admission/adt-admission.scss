@@ -1,0 +1,238 @@
+@use '../../../core/styles/shared';
+
+.wizard-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.5rem 0;
+  background: var(--p-surface-0);
+  border-radius: 14px;
+  padding: 1.25rem 2rem;
+  border: 1px solid var(--p-surface-200);
+}
+
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--p-surface-400);
+  font-size: 0.88rem;
+  font-weight: 500;
+
+  &--active { color: var(--p-primary-600); }
+  &--done { color: #16936a; }
+
+  &__circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--p-surface-200);
+    color: var(--p-surface-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+
+    .wizard-step--active & {
+      background: var(--p-primary-600);
+      color: #fff;
+    }
+    .wizard-step--done & {
+      background: #16936a;
+      color: #fff;
+    }
+  }
+
+  &__line {
+    flex: 1;
+    height: 2px;
+    background: var(--p-surface-200);
+    margin: 0 0.75rem;
+
+    &--active { background: var(--p-primary-400); }
+  }
+}
+
+.step-content { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.step-description {
+  color: var(--p-surface-500);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.search-section {
+  position: relative;
+
+  &__input {
+    position: relative;
+
+    i {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--p-surface-400);
+    }
+
+    input {
+      width: 100%;
+      padding-left: 2.5rem !important;
+      font-size: 1rem !important;
+    }
+  }
+}
+
+.search-results {
+  border: 1px solid var(--p-surface-200);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.1rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border-bottom: 1px solid var(--p-surface-100);
+
+  &:last-child { border-bottom: none; }
+
+  &:hover { background: var(--p-surface-50); }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    strong { font-size: 0.92rem; color: var(--p-surface-900); }
+    span { font-size: 0.78rem; color: var(--p-surface-400); }
+  }
+}
+
+.no-results {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  color: var(--p-surface-400);
+  font-size: 0.85rem;
+  background: var(--p-surface-50);
+  border-radius: 8px;
+  margin-top: 0.5rem;
+}
+
+.divider-text {
+  background: var(--p-surface-0);
+  padding: 0 0.6rem;
+  font-size: 0.82rem;
+  color: var(--p-surface-400);
+  font-weight: 500;
+}
+
+.new-patient-cta { display: flex; justify-content: center; }
+
+.selected-patient-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: 1.25rem;
+  background: #f4fbf7;
+  border: 1px solid #b8e4c9;
+  border-radius: 12px;
+
+  h3 { margin: 0 0 0.25rem 0; font-size: 1.05rem; }
+  p { margin: 0 0 0.2rem 0; font-size: 0.85rem; color: var(--p-surface-500); }
+
+  .selected-icon { font-size: 1.5rem; color: #16936a; margin-top: 0.1rem; }
+}
+
+.allergie-mini-alert {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #c0392b;
+  font-weight: 600;
+  i { margin-right: 0.3rem; }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 700px) { grid-template-columns: 1fr; }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--p-surface-700);
+  }
+
+  input, textarea { width: 100%; }
+
+  ::ng-deep .p-select { width: 100%; }
+
+  &--full { grid-column: 1 / -1; }
+}
+
+.radio-group {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+
+.episode-types {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.episode-type-card {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  border: 2px solid var(--p-surface-200);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--p-surface-600);
+
+  i { font-size: 1.5rem; }
+  span { font-size: 0.88rem; font-weight: 600; }
+
+  &:hover {
+    border-color: var(--p-primary-300);
+    background: var(--p-primary-50);
+  }
+
+  &--active {
+    border-color: var(--p-primary-600);
+    background: var(--p-primary-50);
+    color: var(--p-primary-700);
+  }
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--p-surface-100);
+}

@@ -1,0 +1,235 @@
+@if (facture(); as f) {
+<div class="page">
+
+  <div class="page__header">
+    <div>
+      <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-sm" [routerLink]="['/facturation']" style="margin-bottom:.5rem"></button>
+      <h1 class="page__title">Facture {{ f.numero }}</h1>
+      <p class="page__subtitle">Émise le {{ f.dateEmission | date:'dd MMMM yyyy à HH:mm' }}</p>
+    </div>
+    <div class="page__actions">
+      @if (f.statut !== 'Payée' && f.statut !== 'Annulée') {
+        <button pButton type="button" label="Enregistrer un paiement" icon="pi pi-plus" (click)="ouvrirPaiement()"></button>
+      }
+      <button pButton type="button" label="Imprimer" icon="pi pi-print" class="p-button-outlined p-button-secondary"></button>
+    </div>
+  </div>
+
+  <div class="facture-grid">
+
+    <!-- COLONNE GAUCHE -->
+    <div class="left-col">
+
+      <!-- En-tête facture -->
+      <p-card styleClass="facture-header-card">
+        <div class="facture-header">
+          <div class="facture-header__logo">
+            <i class="pi pi-heart-fill"></i>
+            <div>
+              <strong>Hôpital Général d'Uvira</strong>
+              <span>Province du Sud-Kivu, RDC</span>
+              <span>Tél: +243 970 000 000</span>
+            </div>
+          </div>
+          <div class="facture-header__num">
+            <span class="facture-num">{{ f.numero }}</span>
+            <p-tag [value]="f.statut" [severity]="statutSeverity(f.statut)" />
+          </div>
+        </div>
+
+        <p-divider />
+
+        <div class="facture-parties">
+          <div class="facture-partie">
+            <span class="facture-partie__label">Patient</span>
+            <strong>{{ f.patientNom }}</strong>
+            @if (patient(); as p) {
+              <span>{{ p.telephone }}</span>
+              <span>{{ p.commune }}, {{ p.ville }}</span>
+            }
+          </div>
+          @if (f.assurance) {
+            <div class="facture-partie">
+              <span class="facture-partie__label">Organisme payeur</span>
+              <strong>{{ f.assurance.nom }}</strong>
+              <span>Taux de couverture : <strong>{{ f.assurance.tauxCouverture }}%</strong></span>
+              <span>Montant couvert : <strong class="text-green">{{ formatMontant(f.assurance.montantCouvert) }}</strong></span>
+            </div>
+          }
+        </div>
+      </p-card>
+
+      <!-- Lignes de facture -->
+      <p-card header="Détail des prestations">
+        <p-table [value]="f.lignes" styleClass="p-datatable-sm">
+          <ng-template #header>
+            <tr>
+              <th>Prestation</th>
+              <th style="width:70px">Qté</th>
+              <th style="width:120px">Prix unit.</th>
+              <th style="width:120px">Total</th>
+              <th style="width:120px">Assurance</th>
+              <th style="width:120px">À charge</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-l>
+            <tr>
+              <td>
+                <div>
+                  <strong class="ligne-libelle">{{ l.libelle }}</strong>
+                  <span class="ligne-type">{{ l.type }}</span>
+                </div>
+              </td>
+              <td class="text-center">{{ l.quantite }}</td>
+              <td class="table-amount">{{ formatMontant(l.prixUnitaire) }}</td>
+              <td class="table-amount">{{ formatMontant(l.montantTotal) }}</td>
+              <td class="table-amount text-green">
+                @if (l.prisEnChargeAssurance > 0) {
+                  {{ formatMontant(l.prisEnChargeAssurance) }}
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td class="table-amount text-bold">{{ formatMontant(l.resteACharge) }}</td>
+            </tr>
+          </ng-template>
+          <!-- Footer totaux -->
+          <ng-template #footer>
+            <tr class="total-row">
+              <td colspan="3"><strong>TOTAL</strong></td>
+              <td class="table-amount total-value">{{ formatMontant(f.montantTotal) }}</td>
+              <td class="table-amount text-green total-value">{{ formatMontant(f.assurance?.montantCouvert ?? 0) }}</td>
+              <td class="table-amount total-value">{{ formatMontant(f.lignes.reduce((s,l)=>s+l.resteACharge,0)) }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </div>
+
+    <!-- COLONNE DROITE -->
+    <div class="right-col">
+
+      <!-- Récapitulatif financier -->
+      <p-card header="Récapitulatif financier">
+        <div class="recap-list">
+          <div class="recap-row">
+            <span>Montant total</span>
+            <span class="recap-amount">{{ formatMontant(f.montantTotal) }}</span>
+          </div>
+          <div class="recap-row text-green">
+            <span>Pris en charge (assurance)</span>
+            <span class="recap-amount">- {{ formatMontant(f.assurance?.montantCouvert ?? 0) }}</span>
+          </div>
+          <div class="recap-row text-green">
+            <span>Déjà payé par patient</span>
+            <span class="recap-amount">- {{ formatMontant(f.montantPaye) }}</span>
+          </div>
+          <p-divider styleClass="recap-divider" />
+          <div class="recap-row recap-row--total" [class.recap-row--settled]="f.montantRestant === 0">
+            <span>{{ f.montantRestant === 0 ? '✓ Soldé' : 'Reste à payer' }}</span>
+            <span class="recap-amount recap-amount--big">{{ formatMontant(f.montantRestant) }}</span>
+          </div>
+          @if (f.montantRestant > 0) {
+            <div class="recap-usd">
+              ≈ {{ facturationService.convertirEnUSD(f.montantRestant) | number:'1.2-2' }} USD
+              <span>(taux {{ facturationService.tauxChange }} FC/$)</span>
+            </div>
+          }
+        </div>
+
+        @if (f.statut !== 'Payée' && f.statut !== 'Annulée') {
+          <p-divider />
+          <button pButton type="button" label="Enregistrer un paiement" icon="pi pi-plus"
+            styleClass="w-full" (click)="ouvrirPaiement()" style="width:100%"></button>
+        }
+      </p-card>
+
+      <!-- Historique des paiements -->
+      <p-card header="Historique des paiements">
+        @if (f.paiements.length > 0) {
+          <div class="paiements-list">
+            @for (p of f.paiements; track p.id) {
+              <div class="paiement-item">
+                <div class="paiement-item__icon">
+                  <i [class]="modePaiementIcon(p.mode)"></i>
+                </div>
+                <div class="paiement-item__info">
+                  <span class="paiement-item__mode">{{ p.mode }}</span>
+                  <span class="paiement-item__date">{{ p.date | date:'dd/MM/yyyy HH:mm' }} — {{ p.caissier }}</span>
+                  @if (p.reference) {
+                    <span class="paiement-item__ref">Réf: {{ p.reference }}</span>
+                  }
+                </div>
+                <span class="paiement-item__montant">{{ formatMontant(p.montant, p.devise) }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-credit-card"></i>
+            <span>Aucun paiement enregistré.</span>
+          </div>
+        }
+      </p-card>
+
+    </div>
+  </div>
+</div>
+} @else {
+  <div class="empty-state" style="margin-top:4rem">
+    <i class="pi pi-file"></i>
+    <span>Facture introuvable.</span>
+    <button pButton type="button" label="Retour" icon="pi pi-arrow-left" class="p-button-outlined" [routerLink]="['/facturation']"></button>
+  </div>
+}
+
+<!-- Dialog enregistrement paiement -->
+<p-dialog [(visible)]="paiementDialogVisible" [modal]="true" [style]="{'width':'480px'}" [closable]="true">
+  <ng-template #header>Enregistrer un paiement</ng-template>
+
+  @if (facture(); as f) {
+    <div class="paiement-form">
+      <div class="paiement-form__info">
+        <span>Reste à payer :</span>
+        <strong class="text-red">{{ formatMontant(f.montantRestant) }}</strong>
+      </div>
+
+      <div class="form-field">
+        <label>Mode de paiement *</label>
+        <p-select [options]="modeOptions" optionLabel="label" optionValue="value"
+          [ngModel]="modePaiement()" (ngModelChange)="modePaiement.set($event)"
+          appendTo="body" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Montant payé (FC) *</label>
+        <p-inputnumber
+          [ngModel]="montantPaiement()"
+          (ngModelChange)="montantPaiement.set($event ?? 0)"
+          [min]="0"
+          [max]="f.montantRestant"
+          [useGrouping]="true"
+          suffix=" FC"
+          styleClass="w-full"
+        />
+        <small>≈ {{ facturationService.convertirEnUSD(montantPaiement()) | number:'1.2-2' }} USD</small>
+      </div>
+
+      @if (modePaiement() === 'Mobile Money' || modePaiement() === 'Virement') {
+        <div class="form-field">
+          <label>Référence de transaction</label>
+          <input pInputText type="text"
+            [ngModel]="referencePaiement()" (ngModelChange)="referencePaiement.set($event)"
+            placeholder="Ex: MP-123456 ou OM-654321" style="width:100%" />
+        </div>
+      }
+
+      <div class="form-actions">
+        <button pButton type="button" label="Annuler" class="p-button-outlined p-button-secondary" (click)="paiementDialogVisible.set(false)"></button>
+        <button pButton type="button" label="Confirmer le paiement" icon="pi pi-check"
+          [disabled]="montantPaiement() <= 0"
+          (click)="confirmerPaiement()"></button>
+      </div>
+    </div>
+  }
+</p-dialog>

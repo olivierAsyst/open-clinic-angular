@@ -1,0 +1,218 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="page__title">Nouvelle Admission</h1>
+      <p class="page__subtitle">Enregistrement d'un patient et ouverture d'un épisode de soins</p>
+    </div>
+    <button pButton type="button" label="Annuler" icon="pi pi-times" class="p-button-outlined p-button-secondary" [routerLink]="['/adt']"></button>
+  </div>
+
+  <!-- Stepper visuel -->
+  <div class="wizard-steps">
+    <div class="wizard-step" [class.wizard-step--active]="etape() >= 1" [class.wizard-step--done]="etape() > 1">
+      <div class="wizard-step__circle">
+        @if (etape() > 1) { <i class="pi pi-check"></i> } @else { 1 }
+      </div>
+      <span>Identification patient</span>
+    </div>
+    <div class="wizard-step__line" [class.wizard-step__line--active]="etape() > 1"></div>
+    <div class="wizard-step" [class.wizard-step--active]="etape() >= 2" [class.wizard-step--done]="etape() > 2">
+      <div class="wizard-step__circle">
+        @if (etape() > 2) { <i class="pi pi-check"></i> } @else { 2 }
+      </div>
+      <span>Informations patient</span>
+    </div>
+    <div class="wizard-step__line" [class.wizard-step__line--active]="etape() > 2"></div>
+    <div class="wizard-step" [class.wizard-step--active]="etape() >= 3">
+      <div class="wizard-step__circle">3</div>
+      <span>Type d'épisode</span>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 1 : Identification -->
+  @if (etape() === 1) {
+    <p-card header="Étape 1 — Identification du patient">
+      <div class="step-content">
+        <p class="step-description">Recherchez d'abord si le patient existe déjà dans le système, ou créez un nouveau dossier.</p>
+
+        <div class="search-section">
+          <div class="search-section__input">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              type="text"
+              placeholder="Nom, prénom, N° dossier ou téléphone…"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event); rechercherPatient()"
+            />
+          </div>
+          @if (patientsTrouves().length > 0) {
+            <div class="search-results">
+              @for (p of patientsTrouves(); track p.id) {
+                <div class="search-result-item" (click)="selectionnerPatient(p)">
+                  <div class="search-result-item__info">
+                    <strong>{{ nomComplet(p) }}</strong>
+                    <span>{{ age(p) }} ans · {{ p.telephone }} · {{ p.numeroDossier }}</span>
+                  </div>
+                  <p-tag [value]="p.statut" />
+                </div>
+              }
+            </div>
+          }
+          @if (searchTerm().length >= 2 && patientsTrouves().length === 0) {
+            <div class="no-results">
+              <i class="pi pi-info-circle"></i>
+              Aucun patient trouvé pour "{{ searchTerm() }}"
+            </div>
+          }
+        </div>
+
+        <p-divider align="center"><span class="divider-text">ou</span></p-divider>
+
+        <div class="new-patient-cta">
+          <button pButton type="button" label="Créer un nouveau dossier patient" icon="pi pi-user-plus" class="p-button-outlined" (click)="activerCreation()"></button>
+        </div>
+      </div>
+    </p-card>
+  }
+
+  <!-- ÉTAPE 2 : Infos patient (nouveau) -->
+  @if (etape() === 2) {
+    @if (patientSelectionne(); as p) {
+      <p-card header="Étape 2 — Patient sélectionné">
+        <div class="selected-patient-info">
+          <i class="pi pi-check-circle selected-icon"></i>
+          <div>
+            <h3>{{ nomComplet(p) }}</h3>
+            <p>{{ age(p) }} ans · {{ p.sexe === 'M' ? 'Masculin' : 'Féminin' }} · {{ p.numeroDossier }}</p>
+            <p>{{ p.adresse }}, {{ p.commune }}, {{ p.ville }}</p>
+            @if (p.allergies.length > 0) {
+              <div class="allergie-mini-alert">
+                <i class="pi pi-exclamation-triangle"></i>
+                Allergies : {{ p.allergies.join(', ') }}
+              </div>
+            }
+          </div>
+          <button pButton type="button" icon="pi pi-refresh" class="p-button-text p-button-secondary" pTooltip="Changer de patient" (click)="etape.set(1)"></button>
+        </div>
+        <div class="step-actions">
+          <button pButton type="button" label="Retour" icon="pi pi-arrow-left" class="p-button-outlined p-button-secondary" (click)="etape.set(1)"></button>
+          <button pButton type="button" label="Continuer vers l'épisode" icon="pi pi-arrow-right" iconPos="right" (click)="passerEtape3()"></button>
+        </div>
+      </p-card>
+    } @else if (modeCreation()) {
+      <p-card header="Étape 2 — Nouveau dossier patient">
+        <div class="form-grid">
+          <div class="form-field form-field--full">
+            <label>Sexe *</label>
+            <div class="radio-group">
+              <p-radioButton name="sexe" value="M" label="Masculin" [ngModel]="nouveauPatient().sexe" (ngModelChange)="nouveauPatient.update(v => ({...v, sexe: $event}))"></p-radioButton>
+              <p-radioButton name="sexe" value="F" label="Féminin" [ngModel]="nouveauPatient().sexe" (ngModelChange)="nouveauPatient.update(v => ({...v, sexe: $event}))"></p-radioButton>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="nom">Nom *</label>
+            <input pInputText id="nom" type="text" [ngModel]="nouveauPatient().nom" (ngModelChange)="nouveauPatient.update(v => ({...v, nom: $event}))" placeholder="Nom de famille" />
+          </div>
+
+          <div class="form-field">
+            <label for="postnom">Postnom</label>
+            <input pInputText id="postnom" type="text" [ngModel]="nouveauPatient().postnom" (ngModelChange)="nouveauPatient.update(v => ({...v, postnom: $event}))" placeholder="Postnom" />
+          </div>
+
+          <div class="form-field">
+            <label for="prenom">Prénom *</label>
+            <input pInputText id="prenom" type="text" [ngModel]="nouveauPatient().prenom" (ngModelChange)="nouveauPatient.update(v => ({...v, prenom: $event}))" placeholder="Prénom(s)" />
+          </div>
+
+          <div class="form-field">
+            <label for="ddn">Date de naissance *</label>
+            <p-datepicker inputId="ddn" [ngModel]="nouveauPatient().dateNaissance" (ngModelChange)="nouveauPatient.update(v => ({...v, dateNaissance: $event}))" dateFormat="dd/mm/yy" placeholder="dd/mm/aaaa" [showIcon]="true" appendTo="body" />
+          </div>
+
+          <div class="form-field">
+            <label for="lieuN">Lieu de naissance</label>
+            <input pInputText id="lieuN" type="text" [ngModel]="nouveauPatient().lieuNaissance" (ngModelChange)="nouveauPatient.update(v => ({...v, lieuNaissance: $event}))" placeholder="Uvira, Baraka, Goma…" />
+          </div>
+
+          <div class="form-field">
+            <label for="tel">Téléphone</label>
+            <input pInputText id="tel" type="tel" [ngModel]="nouveauPatient().telephone" (ngModelChange)="nouveauPatient.update(v => ({...v, telephone: $event}))" placeholder="+243 9XX XXX XXX" />
+          </div>
+
+          <div class="form-field">
+            <label for="commune">Commune</label>
+            <input pInputText id="commune" type="text" [ngModel]="nouveauPatient().commune" (ngModelChange)="nouveauPatient.update(v => ({...v, commune: $event}))" placeholder="Uvira, Fizi…" />
+          </div>
+
+          <div class="form-field">
+            <label for="ville">Ville</label>
+            <input pInputText id="ville" type="text" [ngModel]="nouveauPatient().ville" (ngModelChange)="nouveauPatient.update(v => ({...v, ville: $event}))" placeholder="Uvira, Baraka, Goma…" />
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="adresse">Adresse</label>
+            <input pInputText id="adresse" type="text" [ngModel]="nouveauPatient().adresse" (ngModelChange)="nouveauPatient.update(v => ({...v, adresse: $event}))" placeholder="Avenue, quartier…" />
+          </div>
+        </div>
+
+        @if (submitted() && (!nouveauPatient().nom || !nouveauPatient().prenom || !nouveauPatient().dateNaissance)) {
+          <p-message severity="error" text="Les champs Nom, Prénom et Date de naissance sont obligatoires." styleClass="mt-2" />
+        }
+
+        <div class="step-actions">
+          <button pButton type="button" label="Retour" icon="pi pi-arrow-left" class="p-button-outlined p-button-secondary" (click)="etape.set(1); modeCreation.set(false)"></button>
+          <button pButton type="button" label="Continuer" icon="pi pi-arrow-right" iconPos="right" (click)="passerEtape3()"></button>
+        </div>
+      </p-card>
+    }
+  }
+
+  <!-- ÉTAPE 3 : Épisode de soins -->
+  @if (etape() === 3) {
+    <p-card header="Étape 3 — Type d'épisode de soins">
+      <div class="form-grid">
+        <div class="form-field form-field--full">
+          <label>Type d'épisode *</label>
+          <div class="episode-types">
+            @for (type of episodeTypes; track type) {
+              <div class="episode-type-card" [class.episode-type-card--active]="episode().type === type" (click)="episode.update(v => ({...v, type: type}))">
+                <i class="pi" [class.pi-calendar]="type === 'Consultation externe'" [class.pi-home]="type === 'Hospitalisation'" [class.pi-bolt]="type === 'Urgence'"></i>
+                <span>{{ type }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Service *</label>
+          <p-select [options]="servicesOptions" optionLabel="label" optionValue="value" [ngModel]="episode().service" (ngModelChange)="episode.update(v => ({...v, service: $event}))" placeholder="Choisir un service" appendTo="body" />
+        </div>
+
+        <div class="form-field">
+          <label>Médecin référent *</label>
+          <p-select [options]="medecinOptions" optionLabel="label" optionValue="value" [ngModel]="episode().medecinReferent" (ngModelChange)="episode.update(v => ({...v, medecinReferent: $event}))" placeholder="Choisir le médecin" appendTo="body" />
+        </div>
+
+        @if (episode().type === 'Hospitalisation') {
+          <div class="form-field form-field--full">
+            <label>Lit à affecter</label>
+            <p-select [options]="litsOptions" optionLabel="label" optionValue="value" [ngModel]="episode().litId" (ngModelChange)="episode.update(v => ({...v, litId: $event}))" placeholder="Choisir un lit disponible" appendTo="body" />
+          </div>
+        }
+
+        <div class="form-field form-field--full">
+          <label for="motif">Motif d'admission *</label>
+          <textarea pTextarea id="motif" rows="3" [ngModel]="episode().motifAdmission" (ngModelChange)="episode.update(v => ({...v, motifAdmission: $event}))" placeholder="Décrivez brièvement le motif de la consultation ou de l'hospitalisation…"></textarea>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button pButton type="button" label="Retour" icon="pi pi-arrow-left" class="p-button-outlined p-button-secondary" (click)="etape.set(2)"></button>
+        <button pButton type="button" label="Confirmer l'admission" icon="pi pi-check" (click)="confirmerAdmission()"></button>
+      </div>
+    </p-card>
+  }
+
+</div>
